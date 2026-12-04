@@ -1,10 +1,9 @@
 name: Coletar atividades Garmin
 
 on:
+  workflow_dispatch: {}
   schedule:
-    # Horários em UTC: 4 vezes por dia (aprox. 02h, 08h, 14h e 20h em Brasília)
     - cron: "17 5,11,17,23 * * *"
-  workflow_dispatch: # permite rodar manualmente pela aba Actions
 
 permissions:
   contents: write # necessário para o commit do CSV
