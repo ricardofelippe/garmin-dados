@@ -79,7 +79,7 @@ function render(){
  const pending=recent.filter(a=>!Number(manual.atividades?.[a.id]?.distancia_km));
  document.getElementById('pending').textContent=pending.length;
  document.getElementById('registered').textContent=done.length;
- if(!recent.length){host.innerHTML='<div class="empty">Nenhuma atividade indoor nos últimos 30 dias. Após sincronizar um treino, atualize a lista.</div>';return;}
+ if(!recent.length){host.innerHTML='<div class="empty">Ainda não há atividades indoor a partir de 04/12/2026. Quando fizer o próximo treino e ele aparecer no CSV do Garmin, atualize a lista para registrar a distância.</div>';return;}
  host.innerHTML=recent.slice().reverse().map(a=>{
   const reg=manual.atividades?.[a.id],isDone=Number(reg?.distancia_km)>0;
   return '<article class="activity"><div><div class="name">'+esc(a.nome||'Ciclismo indoor')+'</div><div class="meta">'+dateLabel(a.data_hora_local)+' · '+esc(a.duracao_min||'—')+' min</div><div class="meta">ID Garmin: '+esc(a.id)+'</div>'+
