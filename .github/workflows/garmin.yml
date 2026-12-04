@@ -1,1 +1,52 @@
+name: Coletar atividades Garmin
 
+on:
+  schedule:
+    # Horários em UTC: 4 vezes por dia (aprox. 02h, 08h, 14h e 20h em Brasília)
+    - cron: "17 5,11,17,23 * * *"
+  workflow_dispatch: # permite rodar manualmente pela aba Actions
+
+permissions:
+  contents: write # necessário para o commit do CSV
+
+concurrency:
+  group: garmin-coleta
+  cancel-in-progress: false
+
+jobs:
+  coletar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o repositório
+        uses: actions/checkout@v4
+
+      - name: Instalar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependências
+        run: pip install --upgrade garminconnect curl_cffi
+
+      - name: Restaurar tokens da Garmin
+        env:
+          GARMIN_TOKENS: ${{ secrets.GARMIN_TOKENS }}
+        run: |
+          mkdir -p "$HOME/.garminconnect"
+          printf '%s' "$GARMIN_TOKENS" > "$HOME/.garminconnect/garmin_tokens.json"
+          chmod 600 "$HOME/.garminconnect/garmin_tokens.json"
+
+      - name: Coletar atividades
+        run: python coletar_atividades.py
+
+      - name: Salvar CSV se houve mudança
+        run: |
+          if [ -n "$(git status --porcelain atividades.csv)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add atividades.csv
+            git commit -m "Atualiza atividades Garmin"
+            git push
+          else
+            echo "Sem atividades novas."
+          fi
