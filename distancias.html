@@ -37,7 +37,7 @@ footer{color:var(--muted);font-size:12px;margin:26px 0}
     <p class="muted" id="message">Carregando dados do Garmin…</p>
   </section>
   <section class="panel">
-    <div class="top"><div><h2 style="margin:0">Atividades recentes</h2><div class="muted">São exibidas atividades indoor dos últimos 30 dias. As já registradas permanecem identificadas.</div></div></div>
+    <div class="top"><div><h2 style="margin:0">Atividades recentes</h2><div class="muted">São exibidas atividades indoor a partir de 04/12/2026. As já registradas permanecem identificadas.</div></div></div>
     <div class="list" id="activities"><div class="empty">Carregando…</div></div>
   </section>
   <section class="panel">
@@ -55,6 +55,7 @@ footer{color:var(--muted);font-size:12px;margin:26px 0}
 </main>
 <script>
 const CSV_URL='./atividades.csv', JSON_URL='./distancias_manuais.json';
+const DATA_INICIO_REGISTRO='2026-12-04';
 let activities=[], manual={atividades:{}};
 function parseCSV(text){
  const rows=[];let row=[],cell='',quoted=false;
@@ -103,7 +104,7 @@ async function load(){
  try{
   const [c,j]=await Promise.all([fetch(CSV_URL+'?t='+Date.now()),fetch(JSON_URL+'?t='+Date.now())]);
   if(!c.ok)throw new Error('Não foi possível carregar atividades.csv. Verifique a publicação do GitHub Pages.');
-  activities=parseCSV(await c.text()).filter(a=>a.tipo==='indoor_cycling');
+  activities=parseCSV(await c.text()).filter(a=>a.tipo==='indoor_cycling' && (a.data_hora_local||'').slice(0,10)>=DATA_INICIO_REGISTRO);
   if(j.ok){const data=await j.json();if(data?.atividades)manual=data;}
   render();msg.textContent='Dados atualizados. Se o treino ainda não apareceu, aguarde a próxima coleta automática do Garmin.';
  }catch(e){document.getElementById('activities').innerHTML='<div class="empty">'+esc(e.message)+'</div>';msg.textContent='Falha ao carregar os dados.';}
