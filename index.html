@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Garmin · Painel de atividades</title>
+<style>
+:root{color-scheme:dark;--bg:#0a1120;--panel:#111d30;--panel2:#0d1728;--line:#263850;--text:#eaf0fa;--muted:#91a4bf;--blue:#60a5fa;--green:#34d399;--cyan:#38bdf8;--violet:#a78bfa;--amber:#fbbf24}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+a{color:inherit;text-decoration:none}button{font:inherit}.shell{max-width:1240px;margin:auto;padding:26px 22px 54px}
+header{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:24px}
+.brand{display:flex;align-items:center;gap:13px}.mark{width:42px;height:42px;border-radius:13px;background:#17365b;display:grid;place-items:center;color:#9bc9ff;font-size:22px;font-weight:800}
+h1{font-size:25px;line-height:1.15;margin:0}.sub{color:var(--muted);font-size:13px;margin-top:5px}
+.live{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 12px #34d39966}
+nav{display:flex;gap:7px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:15px;margin-bottom:22px}
+nav a{padding:8px 13px;border-radius:9px;color:var(--muted);font-size:13px}nav a.active,nav a:hover{background:#1a2b43;color:var(--text)}
+h2{font-size:18px;margin:0 0 4px}.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:26px 0 13px}.section-head p{margin:0;color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px;min-width:0}
+.kpi-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}.icon{width:31px;height:31px;border-radius:10px;display:grid;place-items:center;font-size:16px;background:#1c304a}
+.value{font-size:27px;font-weight:750;letter-spacing:-.7px;margin-top:10px;font-variant-numeric:tabular-nums}.hint{font-size:11px;color:var(--muted);margin-top:2px}
+.split{display:grid;grid-template-columns:1.3fr 1fr;gap:13px;margin-top:13px}
+.bars{display:grid;gap:13px;margin-top:17px}.barline{display:grid;grid-template-columns:110px 1fr 44px;gap:10px;align-items:center;font-size:12px}.bartrack{height:8px;background:#23344b;border-radius:99px;overflow:hidden}.barfill{height:100%;border-radius:99px}.count{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.months{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:15px}.month{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px}.month b{display:block;font-size:18px}.month span{font-size:11px;color:var(--muted)}
+.sport-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.sport{display:flex;flex-direction:column;gap:12px}.sport-head{display:flex;align-items:center;gap:11px}.sport-icon{width:39px;height:39px;display:grid;place-items:center;border-radius:12px;font-size:19px;background:#1b304a}.sport h3{font-size:16px;margin:0}.sport small{color:var(--muted)}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.metric{background:var(--panel2);border-radius:9px;padding:9px}.metric b{display:block;font-size:17px}.metric span{font-size:10px;color:var(--muted)}
+.action{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#174c7c;border:1px solid #2c6da4;color:#eaf5ff;border-radius:9px;padding:10px 13px;font-weight:650;font-size:13px;width:max-content}.action:hover{filter:brightness(1.15)}
+.activity-list{display:grid;gap:0}.activity{display:grid;grid-template-columns:1fr 120px 100px;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}.activity:last-child{border:0}.activity strong{font-size:13px}.activity small{display:block;color:var(--muted);font-size:11px}.activity .right{text-align:right;font-size:12px;color:var(--muted)}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:3px 8px;font-size:10px;color:var(--muted)}
+.empty,.error{padding:20px;text-align:center;color:var(--muted);font-size:13px}.foot{margin-top:28px;color:var(--muted);font-size:11px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.split{grid-template-columns:1fr}}
+@media(max-width:580px){.shell{padding:20px 14px 40px}.sport-grid{grid-template-columns:1fr}.activity{grid-template-columns:1fr auto}.activity .right{grid-column:2;grid-row:1}.barline{grid-template-columns:86px 1fr 35px}.months{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+ <div class="brand"><div class="mark">G</div><div><h1>Garmin Dashboard</h1><div class="sub">Painel pessoal de atividades · histórico e acompanhamento</div></div></div>
+ <div class="live"><span class="dot"></span><span id="sync">Carregando base de atividades…</span></div>
+</header>
+<nav aria-label="Navegação principal">
+ <a class="active" href="#visao-geral">Visão geral</a><a href="#corrida">Corrida</a><a href="#natacao">Natação</a><a href="#ciclismo">Ciclismo</a><a href="#outras">Outras atividades</a>
+</nav>
+
+<section id="visao-geral">
+ <div class="section-head"><div><h2>Visão geral</h2><p>Resumo consolidado dos registros disponíveis no Garmin.</p></div><span class="pill" id="period">Período —</span></div>
+ <div class="grid">
+  <article class="card"><div class="kpi-top"><span>Atividades registradas</span><span class="icon">▦</span></div><div class="value" id="k-total">—</div><div class="hint">Todos os tipos de atividade</div></article>
+  <article class="card"><div class="kpi-top"><span>Tempo acumulado</span><span class="icon">◷</span></div><div class="value" id="k-time">—</div><div class="hint">Duração total registrada</div></article>
+  <article class="card"><div class="kpi-top"><span>Distância conhecida</span><span class="icon">⌁</span></div><div class="value" id="k-distance">—</div><div class="hint">Somente atividades com distância disponível</div></article>
+  <article class="card"><div class="kpi-top"><span>Último registro</span><span class="icon">◷</span></div><div class="value" id="k-last" style="font-size:21px">—</div><div class="hint" id="k-last-type">Data da última atividade</div></article>
+ </div>
+ <div class="split">
+  <article class="card"><h2>Modalidades</h2><p class="sub">Quantidade de sessões por categoria.</p><div class="bars" id="distribution"><div class="empty">Carregando…</div></div></article>
+  <article class="card"><h2>Atividade mensal</h2><p class="sub">Quantidade de registros por mês.</p><div class="months" id="monthly"><div class="empty">Carregando…</div></div></article>
+ </div>
+</section>
+
+<section id="corrida">
+ <div class="section-head"><div><h2>Corrida</h2><p>Corrida de rua e esteira, consolidadas na mesma seção.</p></div></div>
+ <div class="card" id="run-card"><div class="empty">Carregando dados…</div></div>
+</section>
+<section id="natacao">
+ <div class="section-head"><div><h2>Natação</h2><p>Registros de natação em piscina.</p></div></div>
+ <div class="card" id="swim-card"><div class="empty">Carregando dados…</div></div>
+</section>
+<section id="ciclismo">
+ <div class="section-head"><div><h2>Ciclismo</h2><p>Ciclismo outdoor e indoor reunidos em uma única área.</p></div></div>
+ <div class="sport-grid">
+  <article class="card sport">
+   <div class="sport-head"><div class="sport-icon">🚴</div><div><h3>Ciclismo outdoor</h3><small>Distância coletada pelo Garmin</small></div></div>
+   <div class="metrics"><div class="metric"><b id="out-count">—</b><span>atividades</span></div><div class="metric"><b id="out-dist">—</b><span>distância</span></div><div class="metric"><b id="out-time">—</b><span>horas</span></div></div>
+   <span class="pill">Dados automáticos</span>
+  </article>
+  <article class="card sport">
+   <div class="sport-head"><div class="sport-icon">🚲</div><div><h3>Ciclismo indoor</h3><small>Distâncias complementadas manualmente</small></div></div>
+   <div class="metrics"><div class="metric"><b id="in-count">—</b><span>atividades</span></div><div class="metric"><b id="in-dist">—</b><span>distância registrada</span></div><div class="metric"><b id="in-pending">—</b><span>sem distância</span></div></div>
+   <a class="action" href="./distancias.html">Registrar distância indoor <span>→</span></a>
+  </article>
+ </div>
+ <div class="card" style="margin-top:13px"><h2>Histórico de ciclismo</h2><div class="sub">Atividades recentes e situação das distâncias.</div><div class="activity-list" id="bike-list"><div class="empty">Carregando…</div></div></div>
+</section>
+<section id="outras">
+ <div class="section-head"><div><h2>Outras atividades</h2><p>Musculação, caminhada, escada, elíptico e demais registros.</p></div></div>
+ <div class="card" id="other-card"><div class="empty">Carregando dados…</div></div>
+</section>
+<div class="foot"><span>Fonte: atividades.csv + distancias_manuais.json</span><span id="updated">Atualização —</span></div>
+</div>
+<script>
+const CSV='./atividades.csv', MANUAL='./distancias_manuais.json';
+const $=id=>document.getElementById(id);
+function csvParse(s){const out=[];let row=[],v='',q=false;for(let i=0;i<s.length;i++){let c=s[i],n=s[i+1];if(c==='"'&&q&&n==='"'){v+='"';i++;}else if(c==='"')q=!q;else if(c===','&&!q){row.push(v);v='';}else if((c==='\n'||c==='\r')&&!q){if(c==='\r'&&n==='\n')i++;row.push(v);if(row.some(x=>x!==''))out.push(row);row=[];v='';}else v+=c;}if(v.length||row.length){row.push(v);out.push(row);}const h=out.shift()||[];return out.map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]??''])));}
+const num=x=>{const n=Number(x);return Number.isFinite(n)?n:0};
+const sum=(a,k)=>a.reduce((s,x)=>s+num(x[k]),0);
+const fmt=(n,d=1)=>n.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const duration=m=>{const h=Math.floor(m/60),r=Math.round(m%60);return h? h+'h '+r+'min':r+'min'};
+const date=s=>{if(!s)return '—';const [d]=s.split(' ');return d.split('-').reverse().join('/')};
+const category=a=>a.tipo==='running'||a.tipo==='treadmill_running'?'Corrida':a.tipo==='lap_swimming'?'Natação':a.tipo==='cycling'?'Ciclismo outdoor':a.tipo==='indoor_cycling'?'Ciclismo indoor':a.tipo==='strength_training'?'Musculação':a.tipo==='walking'?'Caminhada':a.tipo==='stair_climbing'?'Escada':a.tipo==='elliptical'?'Elíptico':a.nome||a.tipo||'Outras';
+function setMetric(el,v,label){$(el).textContent=v;}
+function sessionCard(target,a,dist){
+ const km=sum(a,'distancia_km')+dist;
+ const mins=sum(a,'duracao_min');
+ const avg=a.filter(x=>num(x.fc_media)>0);
+ const hr=avg.length?Math.round(avg.reduce((s,x)=>s+num(x.fc_media),0)/avg.length):null;
+ $(target).innerHTML='<div class="metrics"><div class="metric"><b>'+a.length+'</b><span>atividades</span></div><div class="metric"><b>'+fmt(km,2)+' km</b><span>distância conhecida</span></div><div class="metric"><b>'+duration(mins)+'</b><span>duração acumulada</span></div></div><div class="sub" style="margin-top:12px">'+(hr?'FC média simples dos registros: '+hr+' bpm':'Frequência cardíaca não disponível')+'</div>';
+}
+async function load(){
+ try{
+  const [cr,jr]=await Promise.all([fetch(CSV+'?t='+Date.now()),fetch(MANUAL+'?t='+Date.now())]);
+  if(!cr.ok)throw new Error('Não foi possível carregar atividades.csv (HTTP '+cr.status+').');
+  const a=csvParse(await cr.text()).sort((x,y)=>y.data_hora_local.localeCompare(x.data_hora_local));
+  let manual={atividades:{}};if(jr.ok){const x=await jr.json();if(x?.atividades)manual=x;}
+  const bikes=a.filter(x=>x.tipo==='cycling'||x.tipo==='indoor_cycling');
+  const indoor=bikes.filter(x=>x.tipo==='indoor_cycling'),outdoor=bikes.filter(x=>x.tipo==='cycling');
+  const runs=a.filter(x=>x.tipo==='running'||x.tipo==='treadmill_running'),swims=a.filter(x=>x.tipo==='lap_swimming');
+  const knownManual=indoor.reduce((s,x)=>s+num(manual.atividades?.[x.id]?.distancia_km),0);
+  const knownDistance=sum(a,'distancia_km')+knownManual;
+  const totalMins=sum(a,'duracao_min');
+  $('k-total').textContent=a.length;$('k-time').textContent=duration(totalMins);$('k-distance').textContent=fmt(knownDistance,1)+' km';
+  $('k-last').textContent=date(a[0]?.data_hora_local);$('k-last-type').textContent=a[0]?category(a[0]):'Sem atividades';
+  const dates=a.map(x=>x.data_hora_local?.slice(0,10)).filter(Boolean).sort();
+  $('period').textContent=dates.length?date(dates[0])+' – '+date(dates[dates.length-1]):'Sem período';
+  $('sync').textContent='Base carregada · '+a.length+' atividades';
+  const cats={};a.forEach(x=>{const c=category(x);cats[c]=(cats[c]||0)+1;});
+  const colors={'Corrida':'#34d399','Natação':'#38bdf8','Ciclismo outdoor':'#a78bfa','Ciclismo indoor':'#818cf8','Musculação':'#fbbf24','Caminhada':'#fb923c','Escada':'#f472b6','Elíptico':'#94a3b8'};
+  const max=Math.max(1,...Object.values(cats));
+  $('distribution').innerHTML=Object.entries(cats).sort((x,y)=>y[1]-x[1]).map(([k,v])=>'<div class="barline"><span>'+k+'</span><div class="bartrack"><div class="barfill" style="width:'+v/max*100+'%;background:'+(colors[k]||'#64748b')+'"></div></div><span class="count">'+v+'</span></div>').join('');
+  const months={};a.forEach(x=>{const k=(x.data_hora_local||'').slice(0,7);if(k)months[k]=(months[k]||0)+1;});
+  $('monthly').innerHTML=Object.entries(months).sort((x,y)=>y[0].localeCompare(x[0])).slice(0,6).map(([k,v])=>{const [y,m]=k.split('-');return '<div class="month"><b>'+v+'</b><span>'+new Date(Number(y),Number(m)-1,1).toLocaleDateString('pt-BR',{month:'short',year:'numeric'})+'</span></div>';}).join('')||'<div class="empty">Sem dados mensais</div>';
+  sessionCard('run-card',runs,0);sessionCard('swim-card',swims,0);
+  $('out-count').textContent=outdoor.length;$('out-dist').textContent=fmt(sum(outdoor,'distancia_km'),1)+' km';$('out-time').textContent=fmt(sum(outdoor,'duracao_min')/60,1);
+  $('in-count').textContent=indoor.length;$('in-dist').textContent=fmt(knownManual,1)+' km';$('in-pending').textContent=indoor.filter(x=>!num(manual.atividades?.[x.id]?.distancia_km)).length;
+  $('bike-list').innerHTML=bikes.slice(0,8).map(x=>{const d=x.tipo==='indoor_cycling'?num(manual.atividades?.[x.id]?.distancia_km):num(x.distancia_km);const status=x.tipo==='indoor_cycling'?(d?fmt(d,2)+' km · manual':'Aguardando distância'):fmt(d,2)+' km';return '<div class="activity"><div><strong>'+category(x)+'</strong><small>'+date(x.data_hora_local)+' · '+duration(num(x.duracao_min))+'</small></div><div class="right">'+status+'</div><div class="right"><span class="pill">'+(x.tipo==='indoor_cycling'?'Indoor':'Outdoor')+'</span></div></div>';}).join('')||'<div class="empty">Nenhuma atividade de ciclismo.</div>';
+  const others=a.filter(x=>!['running','treadmill_running','lap_swimming','cycling','indoor_cycling'].includes(x.tipo));
+  const oc={};others.forEach(x=>{const k=category(x);oc[k]=(oc[k]||0)+1;});
+  $('other-card').innerHTML='<div class="metrics">'+Object.entries(oc).sort((x,y)=>y[1]-x[1]).map(([k,v])=>'<div class="metric"><b>'+v+'</b><span>'+k+'</span></div>').join('')+'</div>';
+  $('updated').textContent='Última atividade coletada: '+date(a[0]?.data_hora_local);
+ }catch(e){$('sync').textContent='Falha ao carregar dados';$('k-total').textContent='—';$('distribution').innerHTML='<div class="error">'+e.message+'</div>';}
+}
+document.querySelectorAll('nav a').forEach(link=>link.addEventListener('click',()=>{document.querySelectorAll('nav a').forEach(x=>x.classList.remove('active'));link.classList.add('active');}));
+load();
+</script>
+</body></html>
