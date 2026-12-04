@@ -1,0 +1,6 @@
+{
+  "versao": 1,
+  "atualizado_em": null,
+  "observacoes": "Distâncias informadas manualmente para atividades indoor_cycling. A chave de cada registro é o ID da atividade Garmin.",
+  "atividades": {}
+}
