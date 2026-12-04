@@ -9,7 +9,7 @@ permissions:
   contents: write # necessário para o commit do CSV
 
 concurrency:
-  group: garmin-coleta
+  group: garmin-dados-main
   cancel-in-progress: false
 
 jobs:
