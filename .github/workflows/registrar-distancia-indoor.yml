@@ -9,7 +9,7 @@ permissions:
   issues: write
 
 concurrency:
-  group: registro-indoor-${{ github.event.issue.number }}
+  group: garmin-dados-main
   cancel-in-progress: false
 
 jobs:
