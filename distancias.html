@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Distâncias manuais · Garmin</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--line:#26364f;--text:#e8eef8;--muted:#91a2ba;--accent:#63b3ed;--ok:#6ee7b7;--warn:#fbbf24}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1050px;margin:36px auto;padding:0 18px}.top{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;flex-wrap:wrap}
+h1{font-size:clamp(25px,4vw,34px);margin:0 0 6px}.sub,.muted{color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin:18px 0}
+.stats{display:flex;gap:12px;flex-wrap:wrap}.stat{background:#0e1728;border:1px solid var(--line);padding:12px 16px;border-radius:12px;min-width:130px}.stat strong{display:block;font-size:22px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}button,.filebtn{border:1px solid var(--line);border-radius:9px;padding:10px 13px;background:#1c2c44;color:var(--text);font-weight:600;cursor:pointer}button.primary{background:#14558a;border-color:#2879b8}button:hover,.filebtn:hover{filter:brightness(1.15)}
+.list{display:grid;gap:10px}.activity{display:grid;grid-template-columns:minmax(0,1fr) 180px 100px;gap:14px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:12px;background:#0e1728}
+.name{font-weight:650}.meta{font-size:13px;color:var(--muted);margin-top:3px}.entry label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}.entry input{width:100%;background:#09111e;color:var(--text);border:1px solid #40536e;border-radius:8px;padding:10px;font:inherit}
+.status{font-size:12px;color:var(--ok);margin-top:4px}.empty{padding:22px;text-align:center;color:var(--muted)}
+.notice{border-left:3px solid var(--warn);padding:10px 13px;background:#241f12;color:#f8e7b0;border-radius:7px;font-size:13px}
+footer{color:var(--muted);font-size:12px;margin:26px 0}
+@media(max-width:650px){.activity{grid-template-columns:1fr 120px}.activity .saveone{grid-column:1/-1}.entry input{padding:8px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div><h1>Complementar distâncias · Garmin</h1><div class="sub">Registre a distância que aparece no equipamento para cada atividade de ciclismo indoor.</div></div>
+    <div class="stats">
+      <div class="stat"><strong id="total">—</strong><span class="muted">atividades indoor</span></div>
+      <div class="stat"><strong id="filled">—</strong><span class="muted">com distância manual</span></div>
+    </div>
+  </div>
+
+  <section class="panel">
+    <div class="notice">Os valores informados aqui ficam inicialmente salvos neste navegador. Para torná-los permanentes no repositório, baixe o JSON atualizado e substitua <b>distancias_manuais.json</b> no GitHub. O CSV original do Garmin não será alterado.</div>
+    <div class="actions">
+      <button class="primary" id="download">Baixar JSON atualizado</button>
+      <label class="filebtn" for="importFile">Importar JSON</label>
+      <input id="importFile" type="file" accept="application/json" hidden>
+      <button id="clearLocal">Descartar alterações locais</button>
+    </div>
+    <p class="muted" id="message">Carregando atividades…</p>
+  </section>
+
+  <section class="panel">
+    <div class="top"><div><h2 style="margin:0">Atividades de ciclismo indoor</h2><div class="muted">Informe a distância em quilômetros, conforme registrada no equipamento.</div></div></div>
+    <div class="list" id="activities"><div class="empty">Carregando…</div></div>
+  </section>
+
+  <section class="panel">
+    <h3 style="margin-top:0">Como publicar os dados no GitHub</h3>
+    <ol class="muted">
+      <li>Clique em <b>Baixar JSON atualizado</b>.</li>
+      <li>Abra <a href="https://github.com/ricardofelippe/garmin-dados" target="_blank" rel="noopener" style="color:var(--accent)">o repositório garmin-dados</a> e substitua o arquivo <code>distancias_manuais.json</code> pelo arquivo baixado.</li>
+      <li>Faça o commit. Na próxima abertura desta página, os valores publicados serão carregados.</li>
+    </ol>
+    <p class="muted">A coleta automática continua atualizando somente <code>atividades.csv</code>; este arquivo complementar não é sobrescrito por ela.</p>
+  </section>
+  <footer>As distâncias devem ser transcritas de uma fonte real (painel da bicicleta, rolo ou plataforma sincronizada). Não são estimadas a partir da duração.</footer>
+</main>
+<script>
+const CSV_URL = './atividades.csv';
+const JSON_URL = './distancias_manuais.json';
+const STORAGE_KEY = 'garmin_distancias_manuais_v1';
+let activities = [];
+let manual = {versao:1, atualizado_em:null, observacoes:'Distâncias informadas manualmente para atividades indoor_cycling.', atividades:{}};
+
+function parseCSV(text){
+  const rows=[]; let row=[], cell='', quoted=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i], n=text[i+1];
+    if(c==='"' && quoted && n==='"'){cell+='"';i++;}
+    else if(c==='"'){quoted=!quoted;}
+    else if(c===',' && !quoted){row.push(cell);cell='';}
+    else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&n==='\n')i++;row.push(cell);if(row.some(v=>v!==''))rows.push(row);row=[];cell='';}
+    else cell+=c;
+  }
+  if(cell.length||row.length){row.push(cell);rows.push(row);}
+  const headers=rows.shift()||[];
+  return rows.map(r=>Object.fromEntries(headers.map((h,i)=>[h,r[i]??''])));
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function fmtDate(s){if(!s)return 'Data não informada';const [d,t='']=s.split(' ');const [y,m,day]=d.split('-');return `${day}/${m}/${y} ${t.slice(0,5)}`;}
+function persistLocal(){localStorage.setItem(STORAGE_KEY,JSON.stringify(manual));}
+function render(){
+  const host=document.getElementById('activities');
+  document.getElementById('total').textContent=activities.length;
+  const count=Object.keys(manual.atividades||{}).filter(id=>Number(manual.atividades[id]?.distancia_km)>0).length;
+  document.getElementById('filled').textContent=count;
+  if(!activities.length){host.innerHTML='<div class="empty">Nenhuma atividade indoor encontrada no CSV.</div>';return;}
+  host.innerHTML=activities.map(a=>{
+    const v=manual.atividades[a.id]?.distancia_km ?? '';
+    const source=a.distancia_km ? `Garmin: ${esc(a.distancia_km)} km` : 'Distância ausente no CSV do Garmin';
+    return `<article class="activity">
+      <div><div class="name">${esc(a.nome||'Ciclismo indoor')}</div><div class="meta">${fmtDate(a.data_hora_local)} · ${esc(a.duracao_min||'—')} min · ID ${esc(a.id)}</div><div class="meta">${source}</div></div>
+      <div class="entry"><label for="d-${esc(a.id)}">Distância (km)</label><input id="d-${esc(a.id)}" type="number" min="0.01" max="2000" step="0.01" inputmode="decimal" placeholder="Ex.: 25,4" value="${esc(v)}"></div>
+      <div class="saveone"><button data-id="${esc(a.id)}" class="primary">Salvar</button>${v!==''?'<div class="status">Complemento salvo</div>':''}</div>
+    </article>`;
+  }).join('');
+  host.querySelectorAll('button[data-id]').forEach(btn=>btn.addEventListener('click',()=>saveOne(btn.dataset.id)));
+}
+function saveOne(id){
+  const input=document.getElementById('d-'+id);
+  const value=Number(String(input.value).replace(',','.'));
+  if(!Number.isFinite(value)||value<=0){alert('Informe uma distância válida, maior que zero.');return;}
+  manual.atividades[id]={distancia_km:Number(value.toFixed(2)),origem:'informado_manualmente',atualizado_em:new Date().toISOString()};
+  manual.atualizado_em=new Date().toISOString();persistLocal();render();
+  document.getElementById('message').textContent='Distância salva neste navegador. Baixe o JSON para publicar no repositório.';
+}
+function downloadJSON(){
+  const blob=new Blob([JSON.stringify(manual,null,2)+'\n'],{type:'application/json'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='distancias_manuais.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+async function init(){
+  try{
+    const [csvRes,jsonRes]=await Promise.all([fetch(CSV_URL,{cache:'no-store'}),fetch(JSON_URL,{cache:'no-store'})]);
+    if(!csvRes.ok)throw new Error('Não foi possível carregar atividades.csv (HTTP '+csvRes.status+'). Abra esta página pelo GitHub Pages.');
+    const csv=parseCSV(await csvRes.text());
+    activities=csv.filter(a=>a.tipo==='indoor_cycling').sort((a,b)=>b.data_hora_local.localeCompare(a.data_hora_local));
+    if(jsonRes.ok){const remote=await jsonRes.json();if(remote?.atividades)manual=remote;}
+    const publicado=manual;
+    const local=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');
+    if(local?.atividades)manual={...publicado,atividades:{...publicado.atividades,...local.atividades}};
+    persistLocal();render();
+    document.getElementById('message').textContent='Dados carregados. Registre ou corrija as distâncias e baixe o JSON ao terminar.';
+  }catch(e){document.getElementById('activities').innerHTML='<div class="empty">'+esc(e.message)+'</div>';document.getElementById('message').textContent='Falha ao carregar os dados.';}
+}
+document.getElementById('download').addEventListener('click',downloadJSON);
+document.getElementById('importFile').addEventListener('change',async e=>{
+  const f=e.target.files?.[0];if(!f)return;
+  try{const data=JSON.parse(await f.text());if(!data?.atividades||typeof data.atividades!=='object')throw new Error('Formato JSON inválido.');manual=data;persistLocal();render();document.getElementById('message').textContent='JSON importado para este navegador.';}
+  catch(err){alert('Não foi possível importar: '+err.message);}e.target.value='';
+});
+document.getElementById('clearLocal').addEventListener('click',()=>{
+  if(!confirm('Descartar as alterações locais deste navegador e recarregar o JSON publicado?'))return;
+  localStorage.removeItem(STORAGE_KEY);location.reload();
+});
+init();
+</script>
+</body>
+</html>
