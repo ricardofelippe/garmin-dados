@@ -54,6 +54,17 @@ h2{font-size:18px;margin:0 0 4px}.section-head{display:flex;justify-content:spac
   <article class="card"><h2>Modalidades</h2><p class="sub">Quantidade de sessões por categoria.</p><div class="bars" id="distribution"><div class="empty">Carregando…</div></div></article>
   <article class="card"><h2>Atividade mensal</h2><p class="sub">Quantidade de registros por mês.</p><div class="months" id="monthly"><div class="empty">Carregando…</div></div></article>
  </div>
+ <div class="section-head"><div><h2>Referência Ironman 70.3</h2><p>Distâncias oficiais dos segmentos, apresentadas como referência informativa — não como meta individual.</p></div><span class="pill">70.3 · 113 km totais</span></div>
+ <div class="sport-grid">
+  <article class="card sport"><div class="sport-head"><div class="sport-icon">🏊</div><div><h3>Natação</h3><small>Distância de referência</small></div></div><div class="value">1,9 km</div></article>
+  <article class="card sport"><div class="sport-head"><div class="sport-icon">🚴</div><div><h3>Ciclismo</h3><small>Distância de referência</small></div></div><div class="value">90 km</div></article>
+  <article class="card sport"><div class="sport-head"><div class="sport-icon">🏃</div><div><h3>Corrida</h3><small>Distância de referência</small></div></div><div class="value">21,1 km</div></article>
+  <article class="card sport"><div class="sport-head"><div class="sport-icon">Σ</div><div><h3>Total dos segmentos</h3><small>Sem incluir transições</small></div></div><div class="value">113 km</div></article>
+ </div>
+ <div class="section-head"><div><h2>Regularidade e histórico recente</h2><p>Frequência de sessões por semana, com base nos registros disponíveis.</p></div></div>
+ <div class="card"><div class="sub">Últimas 8 semanas com registros</div><div class="bars" id="weekly-history"><div class="empty">Carregando…</div></div></div>
+ <div class="section-head"><div><h2>Histórico cardiovascular</h2><p>Médias simples das medições registradas por modalidade. Não representam avaliação clínica.</p></div></div>
+ <div class="card"><div class="activity-list" id="hr-history"><div class="empty">Carregando…</div></div></div>
 </section>
 
 <section id="corrida">
@@ -127,6 +138,14 @@ async function load(){
   $('distribution').innerHTML=Object.entries(cats).sort((x,y)=>y[1]-x[1]).map(([k,v])=>'<div class="barline"><span>'+k+'</span><div class="bartrack"><div class="barfill" style="width:'+v/max*100+'%;background:'+(colors[k]||'#64748b')+'"></div></div><span class="count">'+v+'</span></div>').join('');
   const months={};a.forEach(x=>{const k=(x.data_hora_local||'').slice(0,7);if(k)months[k]=(months[k]||0)+1;});
   $('monthly').innerHTML=Object.entries(months).sort((x,y)=>y[0].localeCompare(x[0])).slice(0,6).map(([k,v])=>{const [y,m]=k.split('-');return '<div class="month"><b>'+v+'</b><span>'+new Date(Number(y),Number(m)-1,1).toLocaleDateString('pt-BR',{month:'short',year:'numeric'})+'</span></div>';}).join('')||'<div class="empty">Sem dados mensais</div>';
+  // Frequência histórica semanal: agrupa por semana ISO, sem converter em meta ou recomendação.
+  const weeks={};a.forEach(x=>{if(!x.data_hora_local)return;const d=new Date(x.data_hora_local.replace(' ','T'));if(Number.isNaN(d.getTime()))return;const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);const key=d.toISOString().slice(0,10);weeks[key]=(weeks[key]||0)+1;});
+  const weekRows=Object.entries(weeks).sort((x,y)=>y[0].localeCompare(x[0])).slice(0,8).reverse();
+  const maxWeek=Math.max(1,...weekRows.map(x=>x[1]));
+  $('weekly-history').innerHTML=weekRows.map(([k,v])=>'<div class="barline"><span>'+date(k)+'</span><div class="bartrack"><div class="barfill" style="width:'+v/maxWeek*100+'%;background:#60a5fa"></div></div><span class="count">'+v+'</span></div>').join('')||'<div class="empty">Sem registros semanais</div>';
+  // Estatísticas descritivas de FC por modalidade; valores ausentes são ignorados.
+  const hrGroups=[['Corrida',runs],['Natação',swims],['Ciclismo outdoor',outdoor],['Ciclismo indoor',indoor]];
+  $('hr-history').innerHTML=hrGroups.map(([label,items])=>{const av=items.map(x=>num(x.fc_media)).filter(x=>x>0),mx=items.map(x=>num(x.fc_max)).filter(x=>x>0);const mean=av.length?Math.round(av.reduce((s,x)=>s+x,0)/av.length)+' bpm':'—';const peak=mx.length?Math.max(...mx)+' bpm':'—';return '<div class="activity"><div><strong>'+label+'</strong><small>'+items.length+' atividades na base</small></div><div class="right">Média: '+mean+'</div><div class="right">Máxima: '+peak+'</div></div>';}).join('');
   sessionCard('run-card',runs,0);sessionCard('swim-card',swims,0);
   $('out-count').textContent=outdoor.length;$('out-dist').textContent=fmt(sum(outdoor,'distancia_km'),1)+' km';$('out-time').textContent=fmt(sum(outdoor,'duracao_min')/60,1);
   $('in-count').textContent=indoor.length;$('in-dist').textContent=fmt(knownManual,1)+' km';$('in-pending').textContent=indoor.filter(x=>!num(manual.atividades?.[x.id]?.distancia_km)).length;
