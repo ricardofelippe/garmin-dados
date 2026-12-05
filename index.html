@@ -30,6 +30,20 @@ h2{font-size:18px;margin:0 0 4px}.section-head{display:flex;justify-content:spac
 .empty,.error{padding:20px;text-align:center;color:var(--muted);font-size:13px}.foot{margin-top:28px;color:var(--muted);font-size:11px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.split{grid-template-columns:1fr}}
 @media(max-width:580px){.shell{padding:20px 14px 40px}.sport-grid{grid-template-columns:1fr}.activity{grid-template-columns:1fr auto}.activity .right{grid-column:2;grid-row:1}.barline{grid-template-columns:86px 1fr 35px}.months{grid-template-columns:repeat(2,1fr)}}
+
+.latest-highlight{margin-top:14px;padding:0;overflow:hidden;border:1px solid #3476ad;background:linear-gradient(115deg,#142d49 0%,#10243a 55%,#111d30 100%);position:relative}
+.latest-highlight:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--cyan)}
+.latest-inner{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;padding:19px 21px}
+.latest-label{display:flex;align-items:center;gap:8px;color:#8fd5ff;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.latest-title{font-size:21px;font-weight:750;margin:7px 0 3px;line-height:1.25}
+.latest-meta{color:#b5c6da;font-size:12px}
+.latest-stats{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.latest-stat{background:#0b1a2b99;border:1px solid #34506d;border-radius:10px;padding:8px 11px;min-width:92px}
+.latest-stat b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+.latest-stat span{display:block;color:#9db1c9;font-size:10px}
+.latest-mark{font-size:39px;opacity:.95;padding:8px 14px}
+@media(max-width:580px){.latest-inner{grid-template-columns:1fr}.latest-mark{display:none}.latest-title{font-size:18px}}
+
 </style>
 </head>
 <body>
@@ -50,6 +64,7 @@ h2{font-size:18px;margin:0 0 4px}.section-head{display:flex;justify-content:spac
   <article class="card"><div class="kpi-top"><span>Distância conhecida</span><span class="icon">⌁</span></div><div class="value" id="k-distance">—</div><div class="hint">Somente atividades com distância disponível</div></article>
   <article class="card"><div class="kpi-top"><span>Último registro</span><span class="icon">◷</span></div><div class="value" id="k-last" style="font-size:21px">—</div><div class="hint" id="k-last-type">Data da última atividade</div></article>
  </div>
+ <article class="card latest-highlight" id="latest-activity"><div class="latest-inner"><div><div class="latest-label">✦ Última atividade realizada</div><div class="latest-title">Carregando atividade…</div></div><div class="latest-mark">◷</div></div></article>
  <div class="split">
   <article class="card"><h2>Modalidades</h2><p class="sub">Quantidade de sessões por categoria.</p><div class="bars" id="distribution"><div class="empty">Carregando…</div></div></article>
   <article class="card"><h2>Atividade mensal</h2><p class="sub">Quantidade de registros por mês.</p><div class="months" id="monthly"><div class="empty">Carregando…</div></div></article>
@@ -138,6 +153,12 @@ async function load(){
   const totalMins=sum(a,'duracao_min');
   $('k-total').textContent=a.length;$('k-time').textContent=duration(totalMins);$('k-distance').textContent=fmt(knownDistance,1)+' km';
   $('k-last').textContent=date(a[0]?.data_hora_local);$('k-last-type').textContent=a[0]?category(a[0]):'Sem atividades';
+  const last=a[0];
+  if(last){
+   const lastDist=last.tipo==='indoor_cycling'?num(manual.atividades?.[last.id]?.distancia_km):num(last.distancia_km);
+   const lastStats=[['Duração',duration(num(last.duracao_min))],...(lastDist>0?[['Distância',fmt(lastDist,2)+' km']]:[]),...(num(last.fc_media)>0?[['FC média',Math.round(num(last.fc_media))+' bpm']]:[]),...(num(last.calorias)>0?[['Calorias',Math.round(num(last.calorias))+' kcal']]:[])];
+   $('latest-activity').innerHTML='<div class="latest-inner"><div><div class="latest-label">✦ Última atividade realizada</div><div class="latest-title">'+(last.nome||category(last))+'</div><div class="latest-meta">'+category(last)+' · '+date(last.data_hora_local)+' · '+(last.data_hora_local||'').slice(11,16)+'</div><div class="latest-stats">'+lastStats.map(([k,v])=>'<div class="latest-stat"><b>'+v+'</b><span>'+k+'</span></div>').join('')+'</div></div><div class="latest-mark">'+(last.tipo==='running'||last.tipo==='treadmill_running'?'🏃':last.tipo==='lap_swimming'?'🏊':last.tipo==='cycling'?'🚴':last.tipo==='indoor_cycling'?'🚲':'✦')+'</div></div>';
+  }else{$('latest-activity').innerHTML='<div class="latest-inner"><div><div class="latest-label">Última atividade</div><div class="latest-title">Nenhuma atividade registrada</div></div></div>';}
   const dates=a.map(x=>x.data_hora_local?.slice(0,10)).filter(Boolean).sort();
   $('period').textContent=dates.length?date(dates[0])+' – '+date(dates[dates.length-1]):'Sem período';
   $('sync').textContent='Base carregada · '+a.length+' atividades';
