@@ -1,6 +1,14 @@
 {
   "versao": 1,
-  "atualizado_em": null,
-  "observacoes": "Distâncias informadas manualmente para atividades indoor_cycling. A chave de cada registro é o ID da atividade Garmin.",
-  "atividades": {}
+  "atualizado_em": "2026-12-05T22:07:33+00:00",
+  "observacoes": "Distâncias informadas manualmente após os treinos indoor; chave pelo ID da atividade Garmin.",
+  "atividades": {
+    "25303556032": {
+      "data_hora_local": "2026-12-05 16:11:35",
+      "distancia_km": 11.0,
+      "origem": "registro_manual",
+      "atualizado_em": "2026-12-05T22:07:33+00:00",
+      "issue": "https://github.com/ricardofelippe/garmin-dados/issues/1"
+    }
+  }
 }
