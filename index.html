@@ -44,6 +44,21 @@ h2{font-size:18px;margin:0 0 4px}.section-head{display:flex;justify-content:spac
 .latest-mark{font-size:39px;opacity:.95;padding:8px 14px}
 @media(max-width:580px){.latest-inner{grid-template-columns:1fr}.latest-mark{display:none}.latest-title{font-size:18px}}
 
+
+/* Histórico cardiovascular: linhas próprias, sem reutilizar a grade de atividades */
+.hr-row{display:grid;grid-template-columns:minmax(130px,1.2fr) repeat(2,minmax(115px,.8fr));gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.hr-row:last-child{border-bottom:0}
+.hr-name strong{display:block;font-size:14px}
+.hr-name small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.hr-value{background:var(--panel2);border:1px solid #1d2d43;border-radius:9px;padding:8px 10px;min-width:0}
+.hr-value b{display:block;font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hr-value span{display:block;color:var(--muted);font-size:10px;margin-top:1px}
+@media(max-width:580px){
+ .hr-row{grid-template-columns:1fr 1fr;gap:8px;padding:13px 0}
+ .hr-name{grid-column:1/-1}
+ .hr-value b{font-size:15px}
+}
+
 </style>
 </head>
 <body>
@@ -175,7 +190,7 @@ async function load(){
   $('weekly-history').innerHTML=weekRows.map(([k,v])=>'<div class="barline"><span>'+date(k)+'</span><div class="bartrack"><div class="barfill" style="width:'+v/maxWeek*100+'%;background:#60a5fa"></div></div><span class="count">'+v+'</span></div>').join('')||'<div class="empty">Sem registros semanais</div>';
   // Estatísticas descritivas de FC por modalidade; valores ausentes são ignorados.
   const hrGroups=[['Corrida',runs],['Natação',swims],['Ciclismo outdoor',outdoor],['Ciclismo indoor',indoor]];
-  $('hr-history').innerHTML=hrGroups.map(([label,items])=>{const av=items.map(x=>num(x.fc_media)).filter(x=>x>0),mx=items.map(x=>num(x.fc_max)).filter(x=>x>0);const mean=av.length?Math.round(av.reduce((s,x)=>s+x,0)/av.length)+' bpm':'—';const peak=mx.length?Math.max(...mx)+' bpm':'—';return '<div class="activity"><div><strong>'+label+'</strong><small>'+items.length+' atividades na base</small></div><div class="right">Média: '+mean+'</div><div class="right">Máxima: '+peak+'</div></div>';}).join('');
+  $('hr-history').innerHTML=hrGroups.map(([label,items])=>{const av=items.map(x=>num(x.fc_media)).filter(x=>x>0),mx=items.map(x=>num(x.fc_max)).filter(x=>x>0);const mean=av.length?Math.round(av.reduce((s,x)=>s+x,0)/av.length)+' bpm':'—';const peak=mx.length?Math.max(...mx)+' bpm':'—';return '<div class="hr-row"><div class="hr-name"><strong>'+label+'</strong><small>'+items.length+' atividades na base</small></div><div class="hr-value"><b>'+mean+'</b><span>FC média</span></div><div class="hr-value"><b>'+peak+'</b><span>FC máxima</span></div></div>';}).join('');
   sessionCard('run-card',runs,0);sessionCard('swim-card',swims,0);
   $('out-count').textContent=outdoor.length;$('out-dist').textContent=fmt(sum(outdoor,'distancia_km'),1)+' km';$('out-time').textContent=fmt(sum(outdoor,'duracao_min')/60,1);
   $('in-count').textContent=indoor.length;$('in-dist').textContent=fmt(knownManual,1)+' km';$('in-pending').textContent=indoor.filter(x=>!num(manual.atividades?.[x.id]?.distancia_km)).length;
