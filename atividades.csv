@@ -156,3 +156,5 @@ id,data_hora_local,tipo,nome,distancia_km,duracao_min,ritmo_min_km,fc_media,fc_m
 25282769175,2026-12-03 16:16:16,running,Curitiba - Corrida Contínuo qui 03/12,6.08,35.11,5:46,150.0,158.0,466.0,12.0
 25292108910,2026-12-04 14:35:22,lap_swimming,Natação  sex 04/12,1.3,30.85,,127.0,149.0,331.0,
 25300408342,2026-12-05 10:14:52,lap_swimming,Natação  sáb 05/12,1.95,44.59,,127.0,151.0,481.0,
+25303203067,2026-12-05 15:47:36,indoor_cycling,Ciclismo em local fechado,,10.44,,115.0,131.0,94.0,
+25303556032,2026-12-05 16:11:35,indoor_cycling,Ciclismo em local fechado,,25.72,,134.0,144.0,296.0,
