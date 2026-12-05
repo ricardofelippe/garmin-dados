@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizado_em": "2026-12-05T22:07:33+00:00",
+  "atualizado_em": "2026-12-05T22:07:43+00:00",
   "observacoes": "Distâncias informadas manualmente após os treinos indoor; chave pelo ID da atividade Garmin.",
   "atividades": {
     "25303556032": {
@@ -9,6 +9,13 @@
       "origem": "registro_manual",
       "atualizado_em": "2026-12-05T22:07:33+00:00",
       "issue": "https://github.com/ricardofelippe/garmin-dados/issues/1"
+    },
+    "25303203067": {
+      "data_hora_local": "2026-12-05 15:47:36",
+      "distancia_km": 6.0,
+      "origem": "registro_manual",
+      "atualizado_em": "2026-12-05T22:07:43+00:00",
+      "issue": "https://github.com/ricardofelippe/garmin-dados/issues/2"
     }
   }
 }
