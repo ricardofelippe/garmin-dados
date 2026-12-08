@@ -161,3 +161,5 @@ id,data_hora_local,tipo,nome,distancia_km,duracao_min,ritmo_min_km,fc_media,fc_m
 25321730237,2026-12-07 12:05:07,strength_training,Strength,,57.83,,95.0,149.0,281.0,
 25324385024,2026-12-07 16:34:00,lap_swimming,Natação  seg 07/12,0.65,14.51,,114.0,141.0,138.0,
 25324329547,2026-12-07 16:49:28,lap_swimming,Natação  seg 07/12,1.12,24.28,,124.0,146.0,248.0,
+25335936307,2026-12-08 16:51:03,indoor_cycling,Ciclismo Contínuo ter 08/12,,60.09,,124.0,142.0,547.0,
+25336229549,2026-12-08 17:56:10,running,Curitiba - Corrida Fartlek ter 08/12,5.1,29.03,5:42,156.0,177.0,392.0,14.0
