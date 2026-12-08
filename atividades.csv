@@ -159,3 +159,5 @@ id,data_hora_local,tipo,nome,distancia_km,duracao_min,ritmo_min_km,fc_media,fc_m
 25303203067,2026-12-05 15:47:36,indoor_cycling,Ciclismo em local fechado,,10.44,,115.0,131.0,94.0,
 25303556032,2026-12-05 16:11:35,indoor_cycling,Ciclismo em local fechado,,25.72,,134.0,144.0,296.0,
 25321730237,2026-12-07 12:05:07,strength_training,Strength,,57.83,,95.0,149.0,281.0,
+25324385024,2026-12-07 16:34:00,lap_swimming,Natação  seg 07/12,0.65,14.51,,114.0,141.0,138.0,
+25324329547,2026-12-07 16:49:28,lap_swimming,Natação  seg 07/12,1.12,24.28,,124.0,146.0,248.0,
